@@ -9,7 +9,7 @@
 
 ###
 
-<img data-importer="image" align="right" height="150" src="https://cdn.discordapp.com/attachments/1279837462184726694/1583198607668940823/rigby-freaky.gif?ex=6b25841a&is=6b24329a&hm=ae2fea6035c3e1059dc4f96d3019a6f6b96b35bd1dfc3d26aebf46be13f10836&"  />
+<img data-importer="image" align="right" height="150" src="https://raw.githubusercontent.com/kalishieda/kalishieda/main/assets/rigby-freaky.gif"  />
 
 ###
 

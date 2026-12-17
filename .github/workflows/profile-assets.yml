@@ -1,0 +1,109 @@
+name: Update profile assets
+
+on:
+  schedule:
+    - cron: "0 */12 * * *"
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+concurrency:
+  group: profile-assets
+  cancel-in-progress: false
+
+jobs:
+  stats:
+    name: Generate stats graph
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Download stats.svg
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          URL="https://github-readme-stats.vercel.app/api?username=kalishieda&hide_title=false&hide_rank=false&show_icons=true&include_all_commits=true&count_private=true&disable_animations=false&theme=dracula&locale=en&hide_border=false"
+          rm -f dist/stats.svg
+          for i in 1 2 3 4 5; do
+            curl -fsSL --max-time 60 "$URL" -o dist/stats.svg || true
+            if [ -s dist/stats.svg ] && grep -q "<svg" dist/stats.svg && ! grep -Eqi "something went wrong|maximum retries|rate limit" dist/stats.svg; then
+              break
+            fi
+            echo "Attempt $i failed, retrying in 10s..."
+            rm -f dist/stats.svg
+            sleep 10
+          done
+          if [ ! -s dist/stats.svg ] || ! grep -q "<svg" dist/stats.svg || grep -Eqi "something went wrong|maximum retries|rate limit" dist/stats.svg; then
+            echo "Failed to download a valid stats.svg"
+            cat dist/stats.svg
+            exit 1
+          fi
+
+      - name: Push stats.svg to stats-output
+        uses: crazy-max/ghaction-github-pages@v3.1.0
+        with:
+          target_branch: stats-output
+          build_dir: dist
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  languages:
+    name: Generate languages graph
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Download languages.svg
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          URL="https://github-readme-stats.vercel.app/api/top-langs/?username=kalishieda&locale=en&hide_title=false&layout=compact&card_width=320&langs_count=5&theme=dracula&hide_border=false"
+          rm -f dist/languages.svg
+          for i in 1 2 3 4 5; do
+            curl -fsSL --max-time 60 "$URL" -o dist/languages.svg || true
+            if [ -s dist/languages.svg ] && grep -q "<svg" dist/languages.svg && ! grep -Eqi "something went wrong|maximum retries|rate limit" dist/languages.svg; then
+              break
+            fi
+            echo "Attempt $i failed, retrying in 10s..."
+            rm -f dist/languages.svg
+            sleep 10
+          done
+          if [ ! -s dist/languages.svg ] || ! grep -q "<svg" dist/languages.svg || grep -Eqi "something went wrong|maximum retries|rate limit" dist/languages.svg; then
+            echo "Failed to download a valid languages.svg"
+            cat dist/languages.svg
+            exit 1
+          fi
+
+      - name: Push languages.svg to languages-output
+        uses: crazy-max/ghaction-github-pages@v3.1.0
+        with:
+          target_branch: languages-output
+          build_dir: dist
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  snake:
+    name: Generate snake animation
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Generate snake.svg
+        uses: Platane/snk/svg-only@v3
+        with:
+          github_user_name: ${{ github.repository_owner }}
+          outputs: |
+            dist/snake.svg
+            dist/snake-dark.svg?palette=github-dark
+
+      - name: Push snake.svg to snake-output
+        uses: crazy-max/ghaction-github-pages@v3.1.0
+        with:
+          target_branch: snake-output
+          build_dir: dist
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
